@@ -1,0 +1,120 @@
+<html>
+
+<head>
+    <title>Simple MVC Framework</title>
+    <!-- Include Amit's Framework -->
+    <script src="vjmvc.js"></script>
+</head>
+
+<body>
+
+    <h2>Factorial Example</h2>
+
+    <!-- Bobby's HTML -->
+    Number: <input type="number" id="txtNum" name="txtNum" vjmvc-attribute="num" />
+    <br><br>
+
+    <!-- Testing our new vjmvc-bind-to feature -->
+    <input type="checkbox" vjmvc-attribute="disableBtn" vjmvc-bind-to="checked" /> Disable Button?
+    <br><br>
+
+    <button onclick="calculateFactorial()" vjmvc-attribute="disableBtn" vjmvc-bind-to="disabled">
+        Factorial
+    </button>
+    <br><br>
+
+    <!-- Button to call pqr() -->
+    <button onclick="pqr()">Call pqr() -> Runs abcd()</button>
+    <br><br>
+
+    <!-- Button to call class method dynamically -->
+    <button onclick="runClassMethod()">Call Class Method Dynamically</button>
+    <br><br>
+
+    <!-- Radio buttons for Gender -->
+    Gender:
+    <input type="radio" name="gender" value="M" vjmvc-attribute="gender" /> Male
+    <input type="radio" name="gender" value="F" vjmvc-attribute="gender" /> Female
+    <br><br>
+
+    <!-- Checkbox whose text is assigned to a variable -->
+    <input type="checkbox" value="I have agreed to the terms" vjmvc-attribute="agreement" /> Agree to Terms
+    <br><br>
+
+    Gender in Model: <strong vjmvc-attribute="gender"></strong> <br>
+    Agreement Text: <strong vjmvc-attribute="agreement"></strong> <br>
+
+    <h3>Template Examples:</h3>
+    1. Variable exists with value (num): <b>{{ num }}</b> <br>
+    2. Variable exists but no value (blankVar): <b>[{{ blankVar }}]</b> <br>
+    3. Variable does NOT exist in model (xyz): <b>{{ xyz }}</b> <br>
+    <br>
+
+
+    <!-- Bobby's Script -->
+    <script>
+        var ds = {
+            num: 0,
+            disableBtn: false, // Added for testing vjmvc-bind-to
+            gender: "M",       // Default gender
+            agreement: "",     // Default checkbox text (empty)
+            blankVar: ""       // Exist in model, but no value assigned
+        };
+
+        function initializeModel() {
+            vjmvc.model = ds;
+        }
+
+        function calculateFactorial() {
+
+            var num = ds.num;
+            var fact = 1;
+
+            for (var i = 1; i <= num; i++) {
+                fact *= i;
+            }
+
+            alert("Factorial = " + fact);
+
+            // Resets the textbox automatically
+            ds.num = 0;
+        }
+
+        // --- NEW FUNCTIONS FOR DYNAMIC EXECUTION ---
+        function abcd(x, y) {
+            alert("Dynamic Function 'abcd' Ran! Sum is: " + (x + y));
+        }
+
+        function pqr() {
+            var fn = "abcd";
+            var e = 10;
+            var f = 20;
+
+            // In JavaScript, you can automatically run a function whose name is in a string 
+            // by using the window[] object (since global functions are attached to window).
+            window[fn](e, f);
+        }
+
+        // --- NEW CLASS METHOD DYNAMIC EXECUTION ---
+        class MathOperations {
+            calculateProduct(x, y, z) {
+                alert("Class method 'calculateProduct' ran! Product is: " + (x * y * z));
+            }
+        }
+
+        function runClassMethod() {
+            var k = new MathOperations();
+            var fn = "calculateProduct";
+            var p = 10;
+            var q = 20;
+            var r = 30;
+
+            // We use the object 'k' and bracket notation to dynamically call the method.
+            // This runs k.calculateProduct(p, q, r) without ever writing 'calculateProduct' again!
+            k[fn](p, q, r);
+        }
+    </script>
+
+</body>
+
+</html>

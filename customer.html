@@ -1,0 +1,150 @@
+<html>
+<head>
+    <title>Customer Manager - MVC</title>
+    <!-- Include Amit's Framework. Appended ?v=2 to bypass browser cache -->
+    <script src="vjmvc.js?v=2"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .nav-buttons button { padding: 10px; margin-right: 5px; cursor: pointer; }
+        .section { padding: 20px; border: 2px solid #ccc; margin-top: 20px; background-color: #f9f9f9; }
+        .add-section { border-color: green; }
+        .edit-section { border-color: orange; }
+        .delete-section { border-color: red; }
+        .view-section { border-color: blue; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #aaa; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <h2>Customer Manager</h2>
+
+    <!-- Navigation to change the mode -->
+    <div class="nav-buttons">
+        <!-- We use inline Javascript to call the controller methods. Amit handles everything else! -->
+        <button onclick="vjmvc.controller.changeMode('A')">Add Customer</button>
+        <button onclick="vjmvc.controller.changeMode('E')">Edit Customer</button>
+        <button onclick="vjmvc.controller.changeMode('D')">Delete Customer</button>
+        <button onclick="vjmvc.controller.changeMode('V')">View Customers</button>
+    </div>
+
+    <!-- ADD DIVISION -->
+    <div class="section add-section" vjmvc-if="mode == 'A'">
+        <h3>Add New Customer</h3>
+        Name: <input type="text" vjmvc-attribute="tempName" /> <br><br>
+        Age: <input type="number" vjmvc-attribute="tempAge" /> <br><br>
+        <button onclick="vjmvc.controller.addCustomer()">Save Customer</button>
+    </div>
+
+    <!-- EDIT DIVISION -->
+    <div class="section edit-section" vjmvc-if="mode == 'E'">
+        <h3>Edit Customer</h3>
+        Customer Index: <input type="number" vjmvc-attribute="editIndex" /> <br><br>
+        New Name: <input type="text" vjmvc-attribute="tempName" /> <br><br>
+        New Age: <input type="number" vjmvc-attribute="tempAge" /> <br><br>
+        <button onclick="vjmvc.controller.editCustomer()">Update Customer</button>
+    </div>
+
+    <!-- DELETE DIVISION -->
+    <div class="section delete-section" vjmvc-if="mode == 'D'">
+        <h3>Delete Customer</h3>
+        Customer Index to Delete: <input type="number" vjmvc-attribute="deleteIndex" /> <br><br>
+        <button onclick="vjmvc.controller.deleteCustomer()">Remove Customer</button>
+    </div>
+
+    <!-- VIEW DIVISION -->
+    <div class="section view-section" vjmvc-if="mode == 'V'">
+        <h3>View All Customers</h3>
+        <p>Total Customers: <b>{{ customerCount }}</b></p>
+        
+        <!-- Since we don't have vjmvc-for loop built yet, we'll manually render an alert for now -->
+        <button onclick="vjmvc.controller.showAllCustomers()">Show Customers in Alert</button>
+    </div>
+
+
+    <!-- Bobby's Script -->
+    <script>
+        // Bobby's Controller Class
+        class CustomerManager {
+            constructor() {
+                // Bobby's Model Object
+                this.model = {
+                    mode: 'V', // Default to View mode
+                    tempName: "",
+                    tempAge: "",
+                    editIndex: 0,
+                    deleteIndex: 0,
+                    customers: [
+                        { name: "John Doe", age: 30 }
+                    ],
+                    customerCount: 1 // Helper for templating
+                };
+            }
+
+            // Method to change the mode
+            changeMode(newMode) {
+                // When Bobby changes the mode, Amit's framework instantly shows/hides the right divs!
+                this.model.mode = newMode;
+            }
+
+            addCustomer() {
+                var newCust = {
+                    name: this.model.tempName,
+                    age: this.model.tempAge
+                };
+                this.model.customers.push(newCust);
+                this.model.customerCount = this.model.customers.length;
+                
+                alert("Customer Added!");
+                
+                // Clear the form and switch to View mode
+                this.model.tempName = "";
+                this.model.tempAge = "";
+                this.changeMode('V');
+            }
+
+            editCustomer() {
+                var idx = this.model.editIndex;
+                if(idx >= 0 && idx < this.model.customers.length) {
+                    this.model.customers[idx].name = this.model.tempName;
+                    this.model.customers[idx].age = this.model.tempAge;
+                    alert("Customer Updated!");
+                    this.model.tempName = "";
+                    this.model.tempAge = "";
+                    this.changeMode('V');
+                } else {
+                    alert("Invalid Customer Index");
+                }
+            }
+
+            deleteCustomer() {
+                var idx = this.model.deleteIndex;
+                if(idx >= 0 && idx < this.model.customers.length) {
+                    this.model.customers.splice(idx, 1);
+                    this.model.customerCount = this.model.customers.length;
+                    alert("Customer Deleted!");
+                    this.changeMode('V');
+                } else {
+                    alert("Invalid Customer Index");
+                }
+            }
+
+            showAllCustomers() {
+                var list = "Customers:\n";
+                for(var i=0; i<this.model.customers.length; i++) {
+                    list += "[" + i + "] " + this.model.customers[i].name + " (Age: " + this.model.customers[i].age + ")\n";
+                }
+                alert(list);
+            }
+        }
+
+        // Framework Initialization Hook
+        function initializeModel() {
+            var c = new CustomerManager();
+            vjmvc.controller = c;
+            vjmvc.model = c.model; 
+        }
+    </script>
+
+</body>
+</html>
